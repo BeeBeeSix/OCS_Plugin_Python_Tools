@@ -1,0 +1,15 @@
+[plugin]
+id = "my.ocs.tools"
+name = "My OCS Tools"
+version = "0.1.0"
+description = "Custom Python tools for Open CAD Studio."
+author = "Custom"
+license = "GPL-3.0-only"
+
+[opencad]
+api_version = 46
+rustc_version = "__RUSTC_VERSION__"
+acadrust_source = "__ACADRUST_SOURCE__"
+ribbon_order = 65
+command_prefixes = ["MY_"]
+xdata_apps = ["OCS_PY_CFG"]

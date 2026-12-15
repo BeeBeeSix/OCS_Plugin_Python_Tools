@@ -1,0 +1,1 @@
+cargo build --release --offline --features experimental-host-model --manifest-path Cargo.toml
