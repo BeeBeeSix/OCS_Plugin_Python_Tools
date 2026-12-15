@@ -41,11 +41,11 @@
   (setq names '("10" "20" "25" "50" "100" "200" "250" "500" "1000" "2000" "2500" "5000" "10000" "100000"))
   (setq lel "1" rl "1" tl "1" bl "1" index 5)
 
-  (setq dcl_id (load_dialog (_ocs-dcl-path "gtd.dcl")))
+  (setq dcl_id (load_dialog (_ocs-dcl-path "GridTicks.dcl")))
 
   (if (not (new_dialog "dcl1" dcl_id))
     (progn
-      (princ "\nError: Could not load gtd.dcl")
+      (princ "\nError: Could not load GridTicks.dcl")
       (exit)
     )
   )

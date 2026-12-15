@@ -56,9 +56,18 @@ def load_settings():
         "offset": 0.5,
         "layer": "CURVE-TEXT",
         "reverse": False,
+        "scale": 0.2,
     }
+    live_scl = None
     for ent in doc.entities:
-        if ent.kind == "Point" and ent.layer == CFG_LAYER:
+        if ent.kind == "Point" and ent.layer == "OCS-PY-LIVE-SCALE":
+            kv = parse_xdata_dict(ocs.read_record(ent.handle, CFG_APP))
+            if "scale" in kv:
+                try:
+                    live_scl = float(kv["scale"])
+                except ValueError:
+                    pass
+        elif ent.kind == "Point" and ent.layer == CFG_LAYER:
             kv = parse_xdata_dict(ocs.read_record(ent.handle, CFG_APP))
             if kv.get("text"):
                 cfg["text"] = kv["text"]
@@ -81,8 +90,17 @@ def load_settings():
                 cfg["layer"] = kv["layer"].strip()
             if "reverse" in kv:
                 cfg["reverse"] = (kv["reverse"].strip() == "1")
-            break
+            if "scale" in kv:
+                try:
+                    cfg["scale"] = float(kv["scale"])
+                except ValueError:
+                    pass
+
+    if live_scl is not None and live_scl > 0.0:
+        cfg["scale"] = live_scl
     return cfg
+
+
 
 def char_width_factor(ch):
     if ch in " iIl1.,;:'!|":
@@ -290,9 +308,10 @@ def point_and_tangent_at_distance(pts, cum, target_dist):
 def place_text_on_curve(curve_handle, override_cfg=None):
     cfg = override_cfg if override_cfg is not None else load_settings()
     text_str = cfg["text"]
-    height = cfg["height"]
+    scl = float(cfg.get("scale", 0.2))
+    height = cfg["height"] * scl
     spacing = cfg["spacing"]
-    offset = cfg["offset"]
+    offset = cfg["offset"] * scl
     layer = cfg["layer"]
 
     pts = get_curve_points(curve_handle)
@@ -330,11 +349,12 @@ def place_text_on_curve(curve_handle, override_cfg=None):
             [
                 {"kind": "String", "value": "tool=TXTCURVE_LINK"},
                 {"kind": "String", "value": f"text={text_str}"},
-                {"kind": "String", "value": f"height={height}"},
+                {"kind": "String", "value": f"height={cfg['height']}"},
                 {"kind": "String", "value": f"spacing={spacing}"},
-                {"kind": "String", "value": f"offset={offset}"},
+                {"kind": "String", "value": f"offset={cfg['offset']}"},
                 {"kind": "String", "value": f"layer={layer}"},
                 {"kind": "String", "value": f"reverse={'1' if cfg['reverse'] else '0'}"},
+                {"kind": "String", "value": f"scale={scl}"},
             ],
         )
 
@@ -394,13 +414,17 @@ def find_nearest_curve(click_pt):
 
     for ent in doc.entities:
         if ent.kind in ("Spline", "LwPolyline", "Polyline2D", "Polyline", "Arc", "Circle", "Line"):
-            pts = get_curve_points(ent.handle)
+            try:
+                pts = get_curve_points(ent.handle)
+            except Exception:
+                continue
             for px, py, _ in pts:
                 d2 = (px - cx) ** 2 + (py - cy) ** 2
                 if d2 <= best_dist_sq:
                     best_dist_sq = d2
                     best_handle = ent.handle
     return best_handle
+
 
 done = doc.resume()
 if done is not None:

@@ -251,10 +251,12 @@ def point_and_tangent_at_distance(pts, cum, target_dist):
 
 def refresh_curve(curve_handle, cfg):
     text_str = cfg["text"]
-    height = cfg["height"]
+    scl = float(cfg.get("scale", 0.2))
+    height = cfg["height"] * scl
     spacing = cfg["spacing"]
-    offset = cfg["offset"]
+    offset = cfg["offset"] * scl
     layer = cfg["layer"]
+
 
     pts = get_curve_points(curve_handle)
     if not (len(pts) >= 2):
@@ -338,8 +340,10 @@ for ent in doc.entities:
             "offset": float(kv.get("offset", 0.5)),
             "layer": kv.get("layer", "CURVE-TEXT"),
             "reverse": (kv.get("reverse", "0") == "1"),
+            "scale": float(kv.get("scale", 0.2)),
         }
         linked.append((ent.handle, cfg))
+
 
 if not linked:
     print("TXTCURVE_UPD: No linked splines/curves found in this drawing.")

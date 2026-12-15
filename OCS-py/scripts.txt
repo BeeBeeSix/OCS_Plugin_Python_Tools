@@ -1,5 +1,7 @@
-# FORMAT: COMMAND | Ribbon Label | Script Path | Optional LISP DCL Command
-AREA2        | Area Labeler      | Area.py            | (setq *ocs-py-dir* "{DIR}") (load "{DIR}/area_dcl.lsp") (c:AREADLG)
-GTD          | Grid Ticks        | GridTicks.py       | (setq *ocs-py-dir* "{DIR}") (load "{DIR}/gtd_dcl.lsp") (c:GTDDLG)
-TXTCURVE     | Text on Curve     | TextOnCurve.py     | (setq *ocs-py-dir* "{DIR}") (load "{DIR}/txtcurve_dcl.lsp") (c:TXTCURVEDLG)
-TXTCURVE_UPD | Update Curve Text | UpdateCurveText.py
+#FORMAT:COMMAND | Ribbon Label 		| Script Path 			| Optional LISP DCL Command
+#------------------------------------------------------------------------------------------------------------------------------------------------
+AREA         	| Area Labeler      | Area.py            	| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/Area_dcl.lsp") (c:AREADLG)
+AREA_UPD     	| Update Areas      | AreaUpdate.py
+GTD          	| Grid Ticks        | GridTicks.py       	| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/GridTicks_dcl.lsp") (c:GTDDLG)
+TXTCURVE     	| Text on Curve     | TextOnCurve.py     	| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/TextOnCurve_dcl.lsp") (c:TXTCURVEDLG)
+TXTCURVE_UPD 	| Update Curve Text | TextOnCurveUpdate.py
