@@ -1,7 +1,7 @@
 [plugin]
 id = "my.ocs.tools"
 name = "My OCS Tools"
-version = "0.2.0"
+version = "0.2.1"
 description = "Custom Python tools for Open CAD Studio."
 author = "Custom"
 license = "GPL-3.0-only"
