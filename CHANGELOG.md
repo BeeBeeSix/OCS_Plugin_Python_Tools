@@ -2,6 +2,8 @@
 All notable changes to My OCS Tools (my.ocs.tools) will be documented in this file.
 
 ## [Unreleased]
+### Modified
+• Grid Ticks Labels corrected to be proportional to annotation scale.
 
 ## [0.2.0] - 2026-12-16
 
