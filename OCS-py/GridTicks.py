@@ -18,20 +18,8 @@ def load_gtd_settings():
         "bl": True,
         "ds": 0.2,
     }
-    live_ds = None
     for ent in doc.entities:
-        if ent.kind == "Point" and ent.layer == "OCS-PY-LIVE-SCALE":
-            rec = ocs.read_record(ent.handle, CFG_APP)
-            if rec:
-                items = rec.get("values", []) if isinstance(rec, dict) else rec
-                for item in items:
-                    val = str(item.get("value", "")) if isinstance(item, dict) else str(item)
-                    if val.startswith("scale="):
-                        try:
-                            live_ds = float(val.split("=", 1)[1])
-                        except ValueError:
-                            pass
-        elif ent.kind == "Point" and ent.layer == CFG_LAYER:
+        if ent.kind == "Point" and ent.layer == CFG_LAYER:
             rec = ocs.read_record(ent.handle, CFG_APP)
             if rec:
                 items = rec.get("values", []) if isinstance(rec, dict) else rec
@@ -51,10 +39,9 @@ def load_gtd_settings():
                             cfg["bl"] = (v.strip() == "1")
                         elif k == "ds":
                             cfg["ds"] = float(v)
-
-    if live_ds is not None and live_ds > 0.0:
-        cfg["ds"] = live_ds
+            break
     return cfg
+
 
 
 def tick_length_multiplier(max_coord, arial=True):
