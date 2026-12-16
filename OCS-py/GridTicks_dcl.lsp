@@ -1,14 +1,12 @@
 (defun _set-gtd-cfg-xdata (gs tl lel rl bl ds / ss ent edata xdata)
   (regapp "OCS_PY_CFG")
-  ;; Find existing config Point for GTD, or create a new one
+  ;; Delete any existing config Point so entmod never fails on duplicate -3 XDATA
   (setq ss (ssget "_X" '((0 . "POINT") (8 . "OCS-PY-CFG-GTD"))))
   (if ss
-    (setq ent (ssname ss 0))
-    (progn
-      (entmake '((0 . "POINT") (8 . "OCS-PY-CFG-GTD") (10 0.0 0.0 0.0)))
-      (setq ent (entlast))
-    )
+    (entdel (ssname ss 0))
   )
+  (entmake '((0 . "POINT") (8 . "OCS-PY-CFG-GTD") (10 0.0 0.0 0.0)))
+  (setq ent (entlast))
   (setq edata (entget ent))
   (setq xdata
     (list
@@ -27,6 +25,7 @@
   )
   (entmod (append edata xdata))
 )
+
 (defun _ocs-dcl-path (filename / base)
   (setq base (if (and *ocs-py-dir* (/= *ocs-py-dir* ""))
                *ocs-py-dir*
@@ -85,9 +84,10 @@
       (if (<= ds 0.0) (setq ds 1.0))
 
       (_set-gtd-cfg-xdata gs tl lel rl bl ds)
-      (princ (strcat "\nSaved Grid-Ticks settings (Spacing=" gs "). Click 'Grid Ticks' (MY_GTD) to pick corners!"))
+      (princ (strcat "\nSaved Grid-Ticks settings (Spacing=" gs ", ds=" (rtos ds 2 4) "). Click 'Grid Ticks' to pick corners!"))
     )
     (princ "\nDialog cancelled.")
   )
   (princ)
 )
+

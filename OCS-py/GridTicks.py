@@ -221,4 +221,5 @@ else:
                     )
                     lbl_r.layer = "GRID-labels"
 
-        print(f"MY_GTD: Created {len(eastings)}x{len(northings)} grid (spacing={gs:.0f}m) on RED GRID / GRID-labels.")
+        # print(f"MY_GTD: Created {len(eastings)}x{len(northings)} grid (spacing={gs:.0f}m) on RED GRID / GRID-labels.")
+        print(f"MY_GTD: Created {len(eastings)}x{len(northings)} grid (spacing={gs:.0f}m, ds={ds:.4f}, txt_h={txt_h:.3f}m).")
