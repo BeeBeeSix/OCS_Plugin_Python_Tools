@@ -132,9 +132,13 @@
           "python_name": "closed",
           "rust_getter": "VAR.flags.is_closed()",
           "rust_setter": "VAR.flags.set_closed(get_opt_bool(dict, \"closed\", vm)?);"
+        },
+        "seqend_handle": {
+          "exclude": true
         }
       }
     },
+
     "Polyline3D": {
       "fields": {
         "vertices": {
@@ -155,11 +159,12 @@
     },
     "Spline": {
       "fields": {
-        "control_points": {
-          "required": true
+        "dwg_scenario": {
+          "exclude": true
         }
       }
     },
+
     "Text": {
       "fields": {
         "value": {
@@ -334,9 +339,16 @@
         "embedded_mtext": {
           "exclude": true,
           "_comment": "Embedded R2018+ MTEXT carries linked layout state. It remains snapshot-readable but is preserved untouched by Python edits until linked-payload mutation has dedicated validation."
+        },
+        "single_line_value": {
+          "exclude": true
+        },
+        "thickness": {
+          "exclude": true
         }
       }
     },
+
     "AttributeEntity": {
       "fields": {
         "tag": {
@@ -357,7 +369,14 @@
         "embedded_mtext": {
           "exclude": true,
           "_comment": "The embedded R2018+ MTEXT payload remains snapshot-readable and is preserved by partial edits."
+        },
+		"single_line_value": {
+          "exclude": true
+        },
+        "thickness": {
+          "exclude": true
         }
+
       }
     },
     "Hatch": {
@@ -381,9 +400,13 @@
         },
         "mpolygon_boundary_handle_count": {
           "exclude": true
+        },
+        "mpolygon_invalid_loops": {
+          "exclude": true
         }
       }
     },
+
     "MLine": {
       "fields": {
         "vertices": {
@@ -749,6 +772,12 @@
         },
         "width": {
           "required": true
+        },
+		"dxf_status": {
+          "exclude": true
+        },
+        "off_screen": {
+          "exclude": true
         },
         "height": {
           "required": true

@@ -3,6 +3,8 @@ All notable changes to My OCS Tools (my.ocs.tools) will be documented in this fi
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 
 • Dynamic Ribbon & Script Loader (scripts.txt): Automatically generates ribbon buttons and MY_* commands from OCS-py/scripts.txt without recompiling Rust.
