@@ -29,22 +29,72 @@ fn leak_str(s: String) -> &'static str {
 }
 
 /// Locate the `OCS-py` folder containing `scripts.txt`.
+include!(concat!(env!("OUT_DIR"), "/bundled_ocs_py.rs"));
+
+fn platform_plugin_dir() -> PathBuf {
+    #[cfg(target_os = "windows")]
+    if let Ok(appdata) = std::env::var("APPDATA") {
+        return PathBuf::from(appdata)
+            .join("OpenCADStudio")
+            .join("plugins")
+            .join(PLUGIN_ID);
+    }
+
+    #[cfg(target_os = "macos")]
+    if let Ok(home) = std::env::var("HOME") {
+        return PathBuf::from(home)
+            .join("Library")
+            .join("Application Support")
+            .join("OpenCADStudio")
+            .join("plugins")
+            .join(PLUGIN_ID);
+    }
+
+    #[cfg(target_os = "linux")]
+    if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
+        return PathBuf::from(xdg)
+            .join("OpenCADStudio")
+            .join("plugins")
+            .join(PLUGIN_ID);
+    } else if let Ok(home) = std::env::var("HOME") {
+        return PathBuf::from(home)
+            .join(".config")
+            .join("OpenCADStudio")
+            .join("plugins")
+            .join(PLUGIN_ID);
+    }
+
+    PathBuf::from(".")
+}
+
 fn ocs_py_dir() -> &'static Path {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
-        if let Ok(appdata) = std::env::var("APPDATA") {
-            let p = PathBuf::from(appdata)
-                .join("OpenCADStudio")
-                .join("plugins")
-                .join("my.ocs.tools")
-                .join("OCS-py");
-            if p.is_dir() {
-                return p;
+        let dir = platform_plugin_dir().join("OCS-py");
+        let _ = std::fs::create_dir_all(&dir);
+
+        let pkg_ver = env!("CARGO_PKG_VERSION");
+        let marker = dir.join(".bundled_version");
+        let installed_ver = std::fs::read_to_string(&marker).unwrap_or_default();
+        let is_upgrade = installed_ver.trim() != pkg_ver;
+
+        // Automatically populates every file from OCS-py/*.* into the user's OCS-py folder
+        for (name, bytes) in BUNDLED_OCS_PY {
+            let target = dir.join(name);
+            if !target.exists() || is_upgrade {
+                let _ = std::fs::write(&target, bytes);
             }
         }
-        PathBuf::from("OCS-py")
+
+        if is_upgrade {
+            let _ = std::fs::write(&marker, pkg_ver);
+        }
+
+        dir
     })
 }
+
+
 
 
 fn resolve_script_path(raw: &str, base_dir: &Path) -> String {
@@ -178,7 +228,6 @@ impl BuiltinPlugin for CustomToolsPlugin {
         let verb = raw_verb.trim_start_matches(['_', '.']).to_uppercase();
 
         if let Some(tool) = configured_tools().iter().find(|t| t.cmd == verb) {
-            host.push_output(&format!("My Tools dir: {}", ocs_py_dir().display()));
             run_file(host, tool.cmd, tool.path, None);
             return true;
         }
