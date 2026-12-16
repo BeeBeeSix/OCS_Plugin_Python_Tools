@@ -38,6 +38,8 @@ rustpython-vm = { version = "0.5", default-features = false, features = ["compil
 serde_json = { version = "1", optional = true }
 
 [build-dependencies]
-ocs_plugin_api = { git = "https://github.com/HakanSeven12/OpenCADStudio" }
+  # v2026.49 (Plugin API 46)
+  ocs_plugin_api = { git = "https://github.com/HakanSeven12/OpenCADStudio", rev = "b261dd3cec12fae011c9560deeac9fa09ecbc1a7", features = ["host"] }
+  # plugin.toml: api_version = 46# Embedded interpreter for Phase 1 (see this crate's PLUGIN.md and ROADMAP.md).
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
