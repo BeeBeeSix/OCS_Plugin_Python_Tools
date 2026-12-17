@@ -5,3 +5,5 @@ AREA_UPD     	| Update Areas      | AreaUpdate.py
 GTD          	| Grid Ticks        | GridTicks.py       	| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/GridTicks_dcl.lsp") (c:GTDDLG)
 TXTCURVE     	| Text on Curve     | TextOnCurve.py     	| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/TextOnCurve_dcl.lsp") (c:TXTCURVEDLG)
 TXTCURVE_UPD 	| Update Curve Text | TextOnCurveUpdate.py
+MAPBOOK         | MapBook           | MapBook.py            | (setq *ocs-py-dir* "{DIR}") (load "{DIR}/MapBook_dcl.lsp") (c:MAPBOOKDLG)
+MAPBOOKPICK     | Pick MapBook Area | MapBookPick.py        |

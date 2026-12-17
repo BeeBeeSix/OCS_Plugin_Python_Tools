@@ -1,0 +1,16 @@
+{
+  "min_x": 1682592.007,
+  "min_y": 6098903.467,
+  "max_x": 1687146.007,
+  "max_y": 6103338.217,
+  "scale": 2500,
+  "overlap": 10,
+  "vp_w": 385,
+  "vp_h": 245,
+  "vp_cx": 210,
+  "vp_cy": 168.5,
+  "tpl_file": "F:\\GIS-DATA\\A3L-MAPBOOK.dwg",
+  "blk_name": "A3L-MAPBOOK",
+  "att_tag": "MB-ID",
+  "clear": true
+}
