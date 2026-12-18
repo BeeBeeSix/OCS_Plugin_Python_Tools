@@ -121,14 +121,19 @@ fn configured_tools() -> &'static [CustomTool] {
                 if line.is_empty() || line.starts_with('#') {
                     continue;
                 }
-                let parts: Vec<&str> = line.splitn(4, '|').map(str::trim).collect();
-                if parts.len() >= 3 && !parts[0].is_empty() && !parts[2].is_empty() {
+                 let parts: Vec<&str> = line.splitn(4, '|').map(str::trim).collect();
+                if parts.len() >= 2 && !parts[0].is_empty() && !parts[1].is_empty() {
                     let suffix = parts[0].trim_start_matches("MY_").to_uppercase();
                     let full_cmd = format!("MY_{suffix}");
                     let cfg_cmd = format!("MY_{suffix}_CFG");
                     let label = parts[1].to_string();
                     let cfg_label = format!("{label} Settings");
-                    let resolved_py = resolve_script_path(parts[2], base_dir);
+
+                    let resolved_py = if parts.len() >= 3 && !parts[2].is_empty() {
+                        leak_str(resolve_script_path(parts[2], base_dir))
+                    } else {
+                        ""
+                    };
 
                     let dcl_cmd = if parts.len() == 4 && !parts[3].is_empty() {
                         let expanded = parts[3].replace("{DIR}", &base_str);
@@ -142,7 +147,7 @@ fn configured_tools() -> &'static [CustomTool] {
                         cfg_cmd: leak_str(cfg_cmd),
                         label: leak_str(label),
                         cfg_label: leak_str(cfg_label),
-                        path: leak_str(resolved_py),
+                        path: resolved_py,
                         dcl_cmd,
                     });
                 }
@@ -190,17 +195,26 @@ impl CadModule for CustomToolsModule {
         GROUPS.get_or_init(|| {
             let mut tools = Vec::new();
             for t in configured_tools() {
-                tools.push(RibbonItem::LargeTool(ToolDef {
-                    id: t.cmd,
-                    label: t.label,
-                    icon: IconKind::Glyph("▶"),
-                    event: ModuleEvent::Command(format!("PY_RUN {}", t.path)),
-                }));
-
-                if let Some(dcl) = t.dcl_cmd {
+                if !t.path.is_empty() {
                     tools.push(RibbonItem::LargeTool(ToolDef {
-                        id: t.cfg_cmd,
-                        label: t.cfg_label,
+                        id: t.cmd,
+                        label: t.label,
+                        icon: IconKind::Glyph("▶"),
+                        event: ModuleEvent::Command(t.cmd.to_string()),
+                    }));
+
+                    if let Some(dcl) = t.dcl_cmd {
+                        tools.push(RibbonItem::LargeTool(ToolDef {
+                            id: t.cfg_cmd,
+                            label: t.cfg_label,
+                            icon: IconKind::Glyph("★"),
+                            event: ModuleEvent::Command(dcl.to_string()),
+                        }));
+                    }
+                } else if let Some(dcl) = t.dcl_cmd {
+                    tools.push(RibbonItem::LargeTool(ToolDef {
+                        id: t.cmd,
+                        label: t.label,
                         icon: IconKind::Glyph("★"),
                         event: ModuleEvent::Command(dcl.to_string()),
                     }));
@@ -315,11 +329,23 @@ fn run_file(host: &mut dyn HostApi, command: &'static str, path: &str, resume: O
         }
     };
 
+    let dir_str = ocs_py_dir().to_string_lossy().replace('\\', "/");
     let _script = host_ctx::ScriptGuard::set(path, resume);
-    if run_code(host, command, path, &source, |_, _| Ok(())) {
+    if run_code(host, command, path, &source, |vm, scope| {
+        scope
+            .globals
+            .set_item("__file__", vm.new_pyobj(path), vm)
+            .map_err(|exc| exception_to_string(vm, &exc))?;
+        scope
+            .globals
+            .set_item("__ocs_py_dir__", vm.new_pyobj(dir_str.as_str()), vm)
+            .map_err(|exc| exception_to_string(vm, &exc))?;
+        Ok(())
+    }) {
         host.push_output(&format!("{command}: completed"));
     }
 }
+
 
 fn run_code(
     host: &mut dyn HostApi,

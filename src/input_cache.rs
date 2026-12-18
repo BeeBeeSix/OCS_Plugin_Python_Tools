@@ -160,7 +160,7 @@ pub(crate) const MAX_ARRAY_COPIES: i64 = 10_000;
 /// A multi-point pick with a live preview, started by `ocs.request_drag`.
 /// The preview is computed here from the wires the script handed over, so no
 /// Python runs while the cursor moves. After the last point the command ends
-/// with `resume` (a `PY_RESUME` line) when the script asked to be run again.
+/// with `resume` (a `MY_RESUME` line) when the script asked to be run again.
 pub(crate) struct DragCommand {
     id: u64,
     tab_id: u64,
@@ -188,7 +188,7 @@ pub(crate) fn begin_drag(
         wires,
         preview,
         state,
-        resume: resume_path.map(|path| format!("PY_RESUME {id} {path}")),
+        resume: resume_path.map(|path| format!("MY_RESUME {id} {path}")),
         points: Vec::new(),
     };
     (id, command)
@@ -424,7 +424,7 @@ mod tests {
         let CommandStep::Dispatch(line) = drag.on_point([5.5, 0.0, 0.0]) else {
             panic!("the last point runs the script again");
         };
-        assert_eq!(line, format!("PY_RESUME {token} C:/scripts/array.py"));
+        assert_eq!(line, format!("MY_RESUME {token} C:/scripts/array.py"));
         assert!(take(4, token).is_none(), "another tab cannot read it");
         let Some(PickResult::Drag { points, count, state }) = take(3, token) else {
             panic!("the drag result is stored");

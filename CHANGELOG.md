@@ -3,6 +3,11 @@ All notable changes to My OCS Tools (my.ocs.tools) will be documented in this fi
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-18
+### Modified
+• Change PY_RESUME to MY_RESUME to ensure standalone python installation
+
+
 ## [0.2.1] - 2026-12-16
 ### Modified
 • Grid Ticks Labels corrected to be proportional to annotation scale.

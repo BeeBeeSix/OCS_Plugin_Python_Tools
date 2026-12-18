@@ -1,6 +1,6 @@
 [package]
 name = "my_ocs_tools"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 description = "Python scripting for Open CAD Studio (embeds RustPython)."
 license = "GPL-3.0-only"
