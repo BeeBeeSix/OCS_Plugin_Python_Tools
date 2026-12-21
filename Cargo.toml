@@ -1,6 +1,6 @@
 [package]
 name = "my_ocs_tools"
-version = "0.2.2"
+version = "0.3.0"
 edition = "2021"
 description = "Python scripting for Open CAD Studio (embeds RustPython)."
 license = "GPL-3.0-only"
@@ -24,10 +24,9 @@ experimental-host-model = ["dep:serde_json"]
 
 [dependencies]
 # The stable contract, with the runtime `host` surface (HostApi / BuiltinPlugin).
-  # v2026.49 (Plugin API 46)
-  ocs_plugin_api = { git = "https://github.com/HakanSeven12/OpenCADStudio", rev = "b261dd3cec12fae011c9560deeac9fa09ecbc1a7", features = ["host"] }
-  # plugin.toml: api_version = 46# Embedded interpreter for Phase 1 (see this crate's PLUGIN.md and ROADMAP.md).
-# default-features = false, no "host_env": that default feature bakes `posix`
+  # v2026.52 (Plugin API 81)
+  ocs_plugin_api = { git = "https://github.com/HakanSeven12/OpenCADStudio", rev = "a9f1cba740f1cf0665d356f4d4ab710a8258600b", features = ["host"] }
+  # plugin.toml: api_version = 81# default-features = false, no "host_env": that default feature bakes `posix`
 # (full filesystem access, confirmed: open('/etc/passwd').read() works with
 # it on) and `_ctypes` (raw native-code-calling primitives) into every
 # interpreter unconditionally, regardless of never adding rustpython-stdlib —
@@ -38,8 +37,8 @@ rustpython-vm = { version = "0.5", default-features = false, features = ["compil
 serde_json = { version = "1", optional = true }
 
 [build-dependencies]
-  # v2026.49 (Plugin API 46)
-  ocs_plugin_api = { git = "https://github.com/HakanSeven12/OpenCADStudio", rev = "b261dd3cec12fae011c9560deeac9fa09ecbc1a7", features = ["host"] }
-  # plugin.toml: api_version = 46# Embedded interpreter for Phase 1 (see this crate's PLUGIN.md and ROADMAP.md).
+  # v2026.52 (Plugin API 81)
+  ocs_plugin_api = { git = "https://github.com/HakanSeven12/OpenCADStudio", rev = "a9f1cba740f1cf0665d356f4d4ab710a8258600b", features = ["host"] }
+  # plugin.toml: api_version = 81
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
