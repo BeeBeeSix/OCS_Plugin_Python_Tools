@@ -8,4 +8,4 @@ TXTCURVE_UPD 	| Update Curve Text | TextOnCurveUpdate.py
 MAPBOOK         | MapBook           | MapBook.py            | (setq *ocs-py-dir* "{DIR}") (load "{DIR}/MapBook_dcl.lsp") (c:MAPBOOKDLG)
 MAPBOOKPICK     | Pick MapBook Area | MapBookPick.py        |
 LAYMGR 			| Layer Manager 	| 						| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/laymgr_dcl.lsp") (c:LAYMGRDLG)
-
+UNFOLD 			| Paper Unfolder 	| PaperModelUnfold.py 	| (setq *ocs-py-dir* "{DIR}") (load "{DIR}/unfold_dcl.lsp") (c:UNFOLDDLG)
