@@ -187,6 +187,9 @@
           "python_name": "insertion",
           "required": true
         },
+		"frame_fill_properties": {
+          "exclude": true
+        },
         "background_color": {
           "exclude": true,
           "_comment": "Color is a tagged enum (Index(u8)/Rgb{r,g,b} carry data, not just unit variants) \u2014 this generator only handles C-like unit enums generically; EntityCommon's own color/line_weight/transparency fields are out of scope for the same reason (see base_fields)."

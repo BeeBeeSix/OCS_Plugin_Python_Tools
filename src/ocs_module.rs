@@ -164,6 +164,128 @@ mod ocs {
         }
         Ok(())
     }
+    /// Read a UTF-8 text file (such as an exported .obj or ASCII .fbx mesh).
+    #[pyfunction]
+    fn read_text_file(path: String, vm: &VirtualMachine) -> PyResult<String> {
+        if !host_ctx::is_active() {
+            return Err(vm.new_runtime_error("ocs: not running inside a PY_ command".to_owned()));
+        }
+        std::fs::read_to_string(&path)
+            .map_err(|error| vm.new_runtime_error(format!("cannot read {path}: {error}")))
+    }
+
+    /// Read vertices and polygon faces from a Binary or ASCII FBX file.
+    #[pyfunction]
+    fn read_fbx_mesh(path: String, vm: &VirtualMachine) -> PyResult<PyObjectRef> {
+        use std::io::Read;
+        if !host_ctx::is_active() {
+            return Err(vm.new_runtime_error("ocs: not running inside a PY_ command".to_owned()));
+        }
+        let raw = std::fs::read(&path)
+            .map_err(|e| vm.new_runtime_error(format!("cannot read {path}: {e}")))?;
+
+        let mut verts: Vec<[f64; 3]> = Vec::new();
+        let mut faces: Vec<Vec<usize>> = Vec::new();
+
+        if raw.starts_with(b"Kaydara FBX Binary") {
+            let find_bytes = |hay: &[u8], needle: &[u8]| -> Option<usize> {
+                hay.windows(needle.len()).position(|w| w == needle)
+            };
+            let read_array = |pos: usize| -> Result<(char, Vec<u8>), String> {
+                if pos + 13 > raw.len() {
+                    return Err("truncated FBX array header".to_owned());
+                }
+                let dtype = raw[pos] as char;
+                let _arr_len = u32::from_le_bytes(raw[pos + 1..pos + 5].try_into().unwrap()) as usize;
+                let encoding = u32::from_le_bytes(raw[pos + 5..pos + 9].try_into().unwrap());
+                let comp_len = u32::from_le_bytes(raw[pos + 9..pos + 13].try_into().unwrap()) as usize;
+                if pos + 13 + comp_len > raw.len() {
+                    return Err("truncated FBX array payload".to_owned());
+                }
+                let slice = &raw[pos + 13..pos + 13 + comp_len];
+                if encoding == 1 {
+                    let mut dec = flate2::read::ZlibDecoder::new(slice);
+                    let mut out = Vec::new();
+                    dec.read_to_end(&mut out)
+                        .map_err(|e| format!("FBX zlib error: {e}"))?;
+                    Ok((dtype, out))
+                } else {
+                    Ok((dtype, slice.to_vec()))
+                }
+            };
+
+            if let Some(idx) = find_bytes(&raw, b"Vertices") {
+                let start = idx + 8;
+                let end = (start + 24).min(raw.len());
+                if let Some(off) = raw[start..end].iter().position(|&b| b == b'd' || b == b'f') {
+                    let (dtype, bytes) = read_array(start + off).map_err(|e| vm.new_value_error(e))?;
+                    if dtype == 'd' {
+                        let nums: Vec<f64> = bytes
+                            .chunks_exact(8)
+                            .map(|c| f64::from_le_bytes(c.try_into().unwrap()))
+                            .collect();
+                        for tri in nums.chunks_exact(3) {
+                            verts.push([tri[0], tri[1], tri[2]]);
+                        }
+                    } else if dtype == 'f' {
+                        let nums: Vec<f32> = bytes
+                            .chunks_exact(4)
+                            .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+                            .collect();
+                        for tri in nums.chunks_exact(3) {
+                            verts.push([tri[0] as f64, tri[1] as f64, tri[2] as f64]);
+                        }
+                    }
+                }
+            }
+
+            if let Some(idx) = find_bytes(&raw, b"PolygonVertexIndex") {
+                let start = idx + 18;
+                let end = (start + 24).min(raw.len());
+                if let Some(off) = raw[start..end].iter().position(|&b| b == b'i') {
+                    let (_, bytes) = read_array(start + off).map_err(|e| vm.new_value_error(e))?;
+                    let mut cur = Vec::new();
+                    for c in bytes.chunks_exact(4) {
+                        let v = i32::from_le_bytes(c.try_into().unwrap());
+                        if v < 0 {
+                            cur.push((!v) as usize);
+                            if cur.len() >= 3 {
+                                faces.push(cur);
+                            }
+                            cur = Vec::new();
+                        } else {
+                            cur.push(v as usize);
+                        }
+                    }
+                }
+            }
+        }
+
+        let py_verts: Vec<PyObjectRef> = verts
+            .into_iter()
+            .map(|v| {
+                vm.ctx
+                    .new_list(vec![vm.new_pyobj(v[0]), vm.new_pyobj(v[1]), vm.new_pyobj(v[2])])
+                    .into()
+            })
+            .collect();
+        let py_faces: Vec<PyObjectRef> = faces
+            .into_iter()
+            .map(|f| {
+                vm.ctx
+                    .new_list(f.into_iter().map(|i| vm.new_pyobj(i)).collect())
+                    .into()
+            })
+            .collect();
+
+        Ok(vm
+            .ctx
+            .new_tuple(vec![
+                vm.ctx.new_list(py_verts).into(),
+                vm.ctx.new_list(py_faces).into(),
+            ])
+            .into())
+    }
 
     fn top_level_blocks(document: &document::Document) -> std::collections::HashSet<Handle> {
         let mut blocks: std::collections::HashSet<Handle> = document
