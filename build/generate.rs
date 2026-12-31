@@ -306,6 +306,7 @@ fn type_path(name: &str) -> String {
     match name {
         "LineWeight" => "document::types::LineWeight".to_owned(),
         "LeaderLineBreakInfo" => "document::entities::multileader::LeaderLineBreakInfo".to_owned(),
+        "ExtendedData" | "ExtendedDataRecord" | "XDataValue" => format!("document::xdata::{name}"),
         _ => format!("document::entities::{name}"),
     }
 }
@@ -521,8 +522,14 @@ fn setter_for_field(
         )
     } else if optional {
         let inner = leaf_from_py(registry, type_id, "v");
+        // The registry does not report boxing (`Option<Box<T>>`), so let a
+        // generated struct or enum convert into whatever the field holds.
+        let generated = !SPECIAL.contains(&type_id) && get(registry, type_id).is_some_and(|info| {
+            matches!(classify(type_id, info), Classify::Struct | Classify::TaggedEnum)
+        });
+        let into = if generated { ".into()" } else { "" };
         format!(
-            "match dict.get_item_opt(\"{py_name}\", vm)? {{ None => {keep_expr}, Some(v) if vm.is_none(&v) => None, Some(v) => Some({inner}?) }}"
+            "match dict.get_item_opt(\"{py_name}\", vm)? {{ None => {keep_expr}, Some(v) if vm.is_none(&v) => None, Some(v) => Some({inner}?{into}) }}"
         )
     } else {
         let inner = leaf_from_py(registry, type_id, "v");
@@ -635,8 +642,19 @@ fn gen_tagged_enum(name: &str, info: &TypeInfo, registry: &TypeRegistry) -> Stri
             continue;
         }
         let payload = &variant.fields[0];
-        let getter = leaf_to_py(registry, payload.type_id.as_str(), "value");
-        let setter = leaf_from_py(registry, payload.type_id.as_str(), "payload");
+        // A byte array payload (`XDataValue::BinaryData`) is Python `bytes`.
+        let is_bytes = payload.is_sequence && payload.type_id.as_str() == "u8";
+        let (getter, setter) = if is_bytes {
+            (
+                "PyResult::<PyObjectRef>::Ok(vm.ctx.new_bytes(value.clone()).into())".to_owned(),
+                "payload.try_into_value::<Vec<u8>>(vm)".to_owned(),
+            )
+        } else {
+            (
+                leaf_to_py(registry, payload.type_id.as_str(), "value"),
+                leaf_from_py(registry, payload.type_id.as_str(), "payload"),
+            )
+        };
         to_arms.push_str(&format!(
             "        {path}::{variant}(value) => {{ let dict = vm.ctx.new_dict(); dict.set_item(\"kind\", vm.new_pyobj(\"{variant}\"), vm)?; dict.set_item(\"value\", {getter}?, vm)?; Ok(dict.into()) }}\n",
             variant = variant.name,
@@ -675,7 +693,43 @@ fn default_{snake}() -> {path} {{
     )
 }
 
+const EXTENDED_DATA_CONVERTERS: &str = r#"fn extended_data_to_dict(vm: &VirtualMachine, value: &document::xdata::ExtendedData) -> PyResult<PyObjectRef> {
+    let records = value.records().iter().map(|item| extended_data_record_to_dict(vm, item)).collect::<PyResult<Vec<_>>>()?;
+    let dict = vm.ctx.new_dict();
+    dict.set_item("records", vm.ctx.new_list(records).into(), vm)?;
+    Ok(dict.into())
+}
+
+#[allow(dead_code)]
+fn dict_to_extended_data(value: PyObjectRef, vm: &VirtualMachine) -> PyResult<document::xdata::ExtendedData> {
+    let dict = value.try_into_value::<rustpython_vm::builtins::PyDictRef>(vm)?;
+    for key in dict.keys_vec() {
+        let key = key.try_into_value::<String>(vm)?;
+        if key != "records" {
+            return Err(vm.new_value_error(format!("ExtendedData has no property {key:?}; it takes: records")));
+        }
+    }
+    let mut data = document::xdata::ExtendedData::new();
+    if let Some(records) = dict.get_item_opt("records", vm)? {
+        for item in records.try_into_value::<Vec<PyObjectRef>>(vm)? {
+            data.add_record(dict_to_extended_data_record(item, vm)?);
+        }
+    }
+    Ok(data)
+}
+
+#[allow(dead_code)]
+fn default_extended_data() -> document::xdata::ExtendedData {
+    document::xdata::ExtendedData::new()
+}
+
+"#;
+
 fn gen_struct(name: &str, info: &TypeInfo, registry: &TypeRegistry, required: &[String]) -> String {
+    // `ExtendedData` keeps its records private, so no struct literal works.
+    if name == "ExtendedData" {
+        return EXTENDED_DATA_CONVERTERS.to_owned();
+    }
     let path = type_path(name);
     let snake = snake_case(name);
     let mut to_dict_body = String::new();

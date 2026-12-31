@@ -125,6 +125,12 @@
     },
     "Polyline2D": {
       "fields": {
+        "seqend_data": {
+          "exclude": true
+        },
+        "seqend_line_weight": {
+          "exclude": true
+        },
         "vertices": {
           "required": true
         },
@@ -141,6 +147,12 @@
 
     "Polyline3D": {
       "fields": {
+        "seqend_handle": {
+          "exclude": true
+        },
+        "seqend_data": {
+          "exclude": true
+        },
         "vertices": {
           "required": true
         },
@@ -252,6 +264,9 @@
     },
     "Insert": {
       "fields": {
+        "seqend_data": {
+          "exclude": true
+        },
         "block_name": {
           "required": true
         },
@@ -506,6 +521,9 @@
     },
     "Table": {
       "fields": {
+        "empty_base_style_type": {
+          "exclude": true
+        },
         "insertion_point": {
           "required": true
         },
@@ -587,6 +605,12 @@
     "PolygonMesh": {
       "rust_constructor": "document::entities::PolygonMeshEntity::default()",
       "fields": {
+        "seqend_handle": {
+          "exclude": true
+        },
+        "seqend_data": {
+          "exclude": true
+        },
         "vertices": {
           "required": true
         }
@@ -594,6 +618,9 @@
     },
     "PolyfaceMesh": {
       "fields": {
+        "seqend_data": {
+          "exclude": true
+        },
         "vertices": {
           "required": true
         },
@@ -637,6 +664,10 @@
     },
     "RasterImage": {
       "fields": {
+        "stored_class": {
+          "exclude": true,
+          "_comment": "DWG class data kept for round-tripping; updates preserve it."
+        },
         "insertion_point": {
           "required": true
         },

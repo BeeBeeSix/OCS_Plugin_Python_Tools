@@ -2,6 +2,8 @@
 All notable changes to My OCS Tools (my.ocs.tools) will be documented in this file.
 
 ## [Unreleased]
+### Modified
+• Updated for Open CAD Studio v2026.53 (Plugin API 108).
 
 ## [0.3.0] - 2026-12-22
 • Compiled for Open CAD Studio v2026.52 (API plugin 81)
